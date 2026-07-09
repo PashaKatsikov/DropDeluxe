@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:dropdeluxgame/core/asset_paths.dart';
+import '../core/asset_paths.dart';
 
 /// The four ball archetypes described in the game design doc, each with its
 /// own visual, radius (in Forge2D world units) and density (mass per unit

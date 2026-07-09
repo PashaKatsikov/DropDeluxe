@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        The partner's push tracker occasionally routes deep-links through
+        cleartext HTTP redirects (e.g. http://afsub.com/push/...), so we
+        must allow cleartext at the base level — otherwise Android's
+        WebView refuses the load with ERR_CLEARTEXT_NOT_PERMITTED and
+        the notification tap dead-ends.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

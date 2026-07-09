@@ -18,7 +18,10 @@ import 'dart:io';
 import 'package:image/image.dart' as img;
 
 void main() {
-  final srcPath = 'assets/Drop_Deluxe_additional_assets/Icon.png';
+  // Icon source overridden for THIS release — icon2 (neon-ball art)
+  // replaces the earlier Icon.png. Keep the tool as the single place
+  // that knows which source PNG becomes the launcher icon.
+  final srcPath = 'assets/Drop_Deluxe_additional_assets/icon2.png';
   final bytes = File(srcPath).readAsBytesSync();
   final src = img.decodeImage(bytes);
   if (src == null) {

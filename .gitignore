@@ -48,8 +48,16 @@ app.*.map.json
 android/key.properties
 android/app/*.jks
 android/app/*.keystore
+android/*.jks
+android/*.keystore
 *.jks
 *.keystore
+
+# Firebase credentials — project-specific, must not be committed.
+android/app/google-services.json
+
+# Debug symbols from obfuscated release builds.
+build/debug_info/
 
 # Windows
 Thumbs.db
