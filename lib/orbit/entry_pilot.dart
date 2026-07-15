@@ -108,6 +108,8 @@ class _EntryPilotState extends State<EntryPilot>
 
   Future<void> _firstRun() async {
     if (!await widget.pulse.hasReach()) {
+      _lift(1.0);
+      await _tinyPause();
       Insight.event('route_offline');
       _routeToOffline();
       return;
@@ -420,11 +422,10 @@ class _RunBar extends StatelessWidget {
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOut,
                 width: c.maxWidth * value.clamp(0.0, 1.0),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: AppColors.buttonGradient,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
+                height: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: AppColors.buttonGradient,
+                  borderRadius: BorderRadius.circular(11),
                 ),
               ),
             ),
