@@ -1,3 +1,4 @@
+import 'package:clarity_flutter/clarity_flutter.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flame/flame.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'beacon/agent_smith.dart';
+import 'beacon/insight.dart';
 import 'beacon/portal_relay.dart';
 import 'beacon/pulse_probe.dart';
 import 'beacon/registry.dart';
@@ -65,11 +67,14 @@ Future<void> main() async {
   final PortalRelay relay = PortalRelay(registry);
   final SignalHub signalHub = SignalHub(registry);
 
-  runApp(RootContainer(
-    registry: registry,
-    pulse: pulse,
-    tracker: tracker,
-    relay: relay,
-    signalHub: signalHub,
+  runApp(ClarityWidget(
+    clarityConfig: Insight.config,
+    app: RootContainer(
+      registry: registry,
+      pulse: pulse,
+      tracker: tracker,
+      relay: relay,
+      signalHub: signalHub,
+    ),
   ));
 }

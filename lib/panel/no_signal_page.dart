@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../beacon/insight.dart';
 import '../core/asset_paths.dart';
 import 'liquid_button.dart';
 
@@ -27,8 +28,15 @@ class NoSignalPage extends StatefulWidget {
 class _NoSignalPageState extends State<NoSignalPage> {
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    Insight.screen('offline');
+  }
+
   Future<void> _tryAgain() async {
     if (_busy) return;
+    Insight.event('offline_retry');
     setState(() => _busy = true);
     await Future<void>.delayed(const Duration(milliseconds: 550));
     if (!mounted) return;

@@ -4,6 +4,7 @@ import 'package:flame/flame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beacon/insight.dart';
 import '../beacon/pulse_probe.dart';
 import '../beacon/portal_relay.dart';
 import '../beacon/registry.dart';
@@ -72,6 +73,7 @@ class _EntryPilotState extends State<EntryPilot>
       duration: const Duration(milliseconds: 1300),
     )..repeat();
     widget.signalHub.onTokenChurn = _onTokenChurn;
+    Insight.screen('loading');
     _drive();
   }
 
@@ -106,6 +108,7 @@ class _EntryPilotState extends State<EntryPilot>
 
   Future<void> _firstRun() async {
     if (!await widget.pulse.hasReach()) {
+      Insight.event('route_offline');
       _routeToOffline();
       return;
     }
@@ -123,9 +126,13 @@ class _EntryPilotState extends State<EntryPilot>
       await widget.registry.stampRoute(RouteKind.webPath);
       _lift(1.0);
       await _tinyPause();
+      Insight.tag('run_mode', 'web');
+      Insight.event('route_web');
       _routeToWeb(answer.destination!);
     } else {
       await widget.registry.stampRoute(RouteKind.gamePath);
+      Insight.tag('run_mode', 'native');
+      Insight.event('route_native');
       await _routeToGame(initialLift: 0.85);
     }
   }
@@ -133,6 +140,7 @@ class _EntryPilotState extends State<EntryPilot>
   Future<void> _resumeWeb() async {
     if (!await widget.pulse.hasReach()) {
       _lift(1.0);
+      Insight.event('route_offline');
       _routeToOffline();
       return;
     }
@@ -143,6 +151,8 @@ class _EntryPilotState extends State<EntryPilot>
     if (pushed != null) {
       _lift(1.0);
       await _tinyPause();
+      Insight.tag('run_mode', 'web');
+      Insight.event('route_push_link');
       _routeToWeb(pushed);
       return;
     }
@@ -161,10 +171,15 @@ class _EntryPilotState extends State<EntryPilot>
     await _tinyPause();
 
     if (answer.greenLight && answer.hasDestination) {
+      Insight.tag('run_mode', 'web');
+      Insight.event('route_web');
       _routeToWeb(answer.destination!);
     } else if (cached != null && cached.isNotEmpty) {
+      Insight.tag('run_mode', 'web');
+      Insight.event('route_cached_link');
       _routeToWeb(cached);
     } else {
+      Insight.event('route_offline');
       _routeToOffline();
     }
   }
@@ -175,6 +190,17 @@ class _EntryPilotState extends State<EntryPilot>
         await widget.tracker.composeConfigBody(
       locale: locale,
       pushToken: widget.signalHub.token,
+    );
+    // Identify the session by AppsFlyer id once attribution is resolved.
+    Insight.identify(
+      body['af_id']?.toString(),
+      tags: <String, String>{
+        'af_status': body['af_status']?.toString() ?? '',
+        'media_source': body['media_source']?.toString() ?? '',
+        'campaign': body['campaign']?.toString() ?? '',
+        'os': body['os']?.toString() ?? '',
+        'locale': body['locale']?.toString() ?? '',
+      },
     );
     return widget.relay.query(body);
   }
@@ -253,6 +279,16 @@ class _EntryPilotState extends State<EntryPilot>
         ),
       );
     } else {
+      // Returning user bypasses the push-invite screen.
+      // Classify the permission state so the tag is never blank.
+      Insight.tag(
+        'notif_permission',
+        widget.registry.pushAllowed()
+            ? 'granted'
+            : widget.registry.pushLockedByOs()
+                ? 'os_denied'
+                : 'snoozed',
+      );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => CanvasPage(

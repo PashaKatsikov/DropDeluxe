@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../beacon/insight.dart';
 import '../beacon/pulse_probe.dart';
 import '../beacon/registry.dart';
 import '../beacon/signal_hub.dart';
@@ -19,7 +20,7 @@ import 'liquid_button.dart';
 ///   * In landscape we DO NOT use SafeArea so side notch insets
 ///     never push the row off horizontal center; buttons live inside
 ///     a Positioned(left:0, right:0) rail with Center + Row.
-class NotifPromptPage extends StatelessWidget {
+class NotifPromptPage extends StatefulWidget {
   const NotifPromptPage({
     super.key,
     required this.registry,
@@ -33,16 +34,32 @@ class NotifPromptPage extends StatelessWidget {
   final PulseProbe pulse;
   final String contentUrl;
 
+  @override
+  State<NotifPromptPage> createState() => _NotifPromptPageState();
+}
+
+class _NotifPromptPageState extends State<NotifPromptPage> {
+  @override
+  void initState() {
+    super.initState();
+    Insight.screen('push_invite');
+  }
+
   Future<void> _accept(BuildContext ctx) async {
-    final bool granted = await signalHub.askPermission();
+    Insight.event('push_invite_accept');
+    final bool granted = await widget.signalHub.askPermission();
+    Insight.tag('notif_permission', granted ? 'granted' : 'denied');
+    Insight.event(granted ? 'push_granted' : 'push_denied');
     if (!granted) {
-      await registry.setInviteQuietUntil(_cooldownAnchor());
+      await widget.registry.setInviteQuietUntil(_cooldownAnchor());
     }
     if (ctx.mounted) _forward(ctx);
   }
 
   Future<void> _skip(BuildContext ctx) async {
-    await registry.setInviteQuietUntil(_cooldownAnchor());
+    Insight.event('push_invite_skip');
+    Insight.tag('notif_permission', 'skipped');
+    await widget.registry.setInviteQuietUntil(_cooldownAnchor());
     if (ctx.mounted) _forward(ctx);
   }
 
@@ -54,10 +71,10 @@ class NotifPromptPage extends StatelessWidget {
     Navigator.of(ctx).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => CanvasPage(
-          url: contentUrl,
-          registry: registry,
-          signalHub: signalHub,
-          pulse: pulse,
+          url: widget.contentUrl,
+          registry: widget.registry,
+          signalHub: widget.signalHub,
+          pulse: widget.pulse,
         ),
       ),
     );
